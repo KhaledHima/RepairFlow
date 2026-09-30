@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RepairFlow.API/RepairFlow.API.csproj" />
+    <Project Path="src/RepairFlow.Application/RepairFlow.Application.csproj" />
+    <Project Path="src/RepairFlow.Domain/RepairFlow.Domain.csproj" />
+    <Project Path="src/RepairFlow.Infrastructure/RepairFlow.Infrastructure.csproj" />
+  </Folder>
+</Solution>
