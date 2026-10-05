@@ -18,5 +18,8 @@ namespace RepairFlow.Domain.Entities
 
         public int QuantityInStock { get; set; } // how many in stock
         public int LowStockThreshold { get; set; } = 5; // when to alert for low stock
+
+        public ICollection<InventoryTransaction> Transactions { get; set; } = new List<InventoryTransaction>();
+
     }
 }
