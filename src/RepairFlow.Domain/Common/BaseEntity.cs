@@ -2,9 +2,12 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace RepairFlow.Domain.Entities
+namespace RepairFlow.Domain.Common
 {
-    internal class BaseEntity
+    public abstract class BaseEntity
     {
+        public int Id { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? UpdatedAt { get; set; }
     }
 }
