@@ -306,7 +306,7 @@ namespace RepairFlow.Infrastructure.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("SerialNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -316,6 +316,10 @@ namespace RepairFlow.Infrastructure.Migrations
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("DeviceTypeId");
+
+                    b.HasIndex("SerialNumber")
+                        .IsUnique()
+                        .HasFilter("[SerialNumber] IS NOT NULL");
 
                     b.ToTable("Devices");
                 });

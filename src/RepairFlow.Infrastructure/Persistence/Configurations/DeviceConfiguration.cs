@@ -23,6 +23,10 @@ namespace RepairFlow.Infrastructure.Persistence.Configurations
                 .WithMany()
                 .HasForeignKey(d => d.DeviceTypeId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(d => d.SerialNumber)
+                .IsUnique()
+                .HasFilter("[SerialNumber] IS NOT NULL");
         }
     }
 }
