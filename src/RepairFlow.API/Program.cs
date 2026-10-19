@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using RepairFlow.API.Middleware;
 using RepairFlow.Application.Interfaces;
 using RepairFlow.Application.Services.Customers;
+using RepairFlow.Application.Services.Devices;
 using RepairFlow.Domain.Entities;
 using RepairFlow.Infrastructure.Persistence;
 using RepairFlow.Infrastructure.Repositories;
@@ -78,6 +80,8 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 // Add application services
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<IDeviceRepository, DeviceRepository>();
+builder.Services.AddScoped<IDeviceService, DeviceService>();
 
 var app = builder.Build();
 
@@ -98,6 +102,8 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseAuthentication();
 
