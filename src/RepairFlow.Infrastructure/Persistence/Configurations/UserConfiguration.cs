@@ -14,10 +14,7 @@ namespace RepairFlow.Infrastructure.Persistence.Configurations
             builder.Property(u => u.FullName)
                 .IsRequired()
                 .HasMaxLength(200);
-            builder.Property(u => u.Email)
-                .IsRequired()
-                .HasMaxLength(256);
-            builder.HasIndex(u => u.Email).IsUnique();
+          
 
             builder.HasMany(u => u.AssignedRepairs)
                 .WithOne(r => r.AssignedTechnician)

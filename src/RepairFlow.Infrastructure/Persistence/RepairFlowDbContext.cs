@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RepairFlow.Domain.Entities;
 using System;
 using System.Collections.Generic;
@@ -6,12 +8,11 @@ using System.Text;
 
 namespace RepairFlow.Infrastructure.Persistence
 {
-    public class RepairFlowDbContext : DbContext
+    public class RepairFlowDbContext : IdentityDbContext<User, IdentityRole<int>, int>
     {
         public RepairFlowDbContext(DbContextOptions<RepairFlowDbContext>options) : base(options) 
         {
         }
-        public DbSet<User> Users => Set<User>();
         public DbSet<Customer> Customers => Set<Customer>();
         public DbSet<DeviceType> DeviceTypes => Set<DeviceType>();
         public DbSet<Device> Devices => Set<Device>();
@@ -33,8 +34,8 @@ namespace RepairFlow.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) 
         {
-          modelBuilder.ApplyConfigurationsFromAssembly(typeof(RepairFlowDbContext).Assembly);
             base.OnModelCreating(modelBuilder);
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(RepairFlowDbContext).Assembly);
         }
 
     }

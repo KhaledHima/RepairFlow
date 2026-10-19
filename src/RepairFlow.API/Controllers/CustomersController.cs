@@ -2,11 +2,14 @@
 using RepairFlow.Application.DTOs.Customers;
 using Microsoft.AspNetCore.Mvc;
 using RepairFlow.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace RepairFlow.API.Controllers
 {
+
     [Route("api/Customers")]
     [ApiController]
+    [Authorize(Roles = "Admin,Manager,Receptionist")]
     public class CustomersController : ControllerBase
     {
         private readonly ICustomerService _customerService;
