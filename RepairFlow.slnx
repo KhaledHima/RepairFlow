@@ -5,4 +5,7 @@
     <Project Path="src/RepairFlow.Domain/RepairFlow.Domain.csproj" />
     <Project Path="src/RepairFlow.Infrastructure/RepairFlow.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RepairFlow.UnitTests/RepairFlow.UnitTests.csproj" />
+  </Folder>
 </Solution>
