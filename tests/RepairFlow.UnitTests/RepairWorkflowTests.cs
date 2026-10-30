@@ -7,7 +7,12 @@ namespace RepairFlow.UnitTests;
 
 public class RepairWorkflowTests
 {
-    private static Repair NewRepair() => new() { TrackingNumber = "RF-2026-000001" };
+    private static Repair NewRepair()
+    {
+        var r = new Repair();
+        r.SetTrackingNumber("RF-2026-000001");
+        return r;
+    }
 
     [Fact]
     public void StartRepair_BeforeApproval_IsRejected()   // BR-04

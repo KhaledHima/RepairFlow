@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RepairFlow.Application.Exceptions;
+using RepairFlow.Domain.Exceptions;
 
 namespace RepairFlow.API.Middleware;
 
@@ -25,6 +26,10 @@ public class ExceptionHandlingMiddleware
             await Write(context, StatusCodes.Status404NotFound, "Not Found", ex.Message);
         }
         catch (BusinessRuleException ex)
+        {
+            await Write(context, StatusCodes.Status409Conflict, "Business Rule Violation", ex.Message);
+        }
+        catch (DomainRuleException ex)
         {
             await Write(context, StatusCodes.Status409Conflict, "Business Rule Violation", ex.Message);
         }

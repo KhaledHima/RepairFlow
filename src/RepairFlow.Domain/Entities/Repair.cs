@@ -10,7 +10,7 @@ namespace RepairFlow.Domain.Entities
 {
     public class Repair : BaseEntity
     {
-        public string TrackingNumber { get; set; } = string.Empty; // RF-2026-000123
+        public string TrackingNumber { get; private set; } = string.Empty; // RF-2026-000123
 
         public int DeviceId { get; set; }
         public Device Device { get; set; } = null!;
@@ -152,6 +152,24 @@ namespace RepairFlow.Domain.Entities
             IsCancelled = true;
             CancellationReason = reason;
             CancellationFee = fee;
+        }
+
+        public void RecordIntake(int actorUserId)
+        {
+            StatusHistory.Add(new RepairStatusHistory
+            {
+                FromStatus = null,
+                ToStatus = RepairStatus.Received,
+                ActorUserId = actorUserId,
+                Note = "Device received"
+            });
+        }
+
+        public void SetTrackingNumber(string trackingNumber)
+        {
+            if (string.IsNullOrWhiteSpace(trackingNumber))
+                throw new DomainRuleException("Tracking number is required.");
+            TrackingNumber = trackingNumber;
         }
     }
 
