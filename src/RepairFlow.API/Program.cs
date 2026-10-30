@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using RepairFlow.API.Middleware;
+using RepairFlow.API.Services;
 using RepairFlow.Application.Interfaces;
 using RepairFlow.Application.Services.Customers;
 using RepairFlow.Application.Services.Devices;
+using RepairFlow.Application.Services.Repairs;
 using RepairFlow.Domain.Entities;
 using RepairFlow.Infrastructure.Persistence;
 using RepairFlow.Infrastructure.Repositories;
@@ -82,6 +84,11 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IDeviceRepository, DeviceRepository>();
 builder.Services.AddScoped<IDeviceService, DeviceService>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<IRepairRepository, RepairRepository>();
+builder.Services.AddScoped<IRepairService, RepairService>();
 
 var app = builder.Build();
 
