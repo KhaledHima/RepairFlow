@@ -33,6 +33,10 @@ public class ExceptionHandlingMiddleware
         {
             await Write(context, StatusCodes.Status409Conflict, "Business Rule Violation", ex.Message);
         }
+        catch (ForbiddenException ex)
+        {
+            await Write(context, StatusCodes.Status403Forbidden, "Forbidden", ex.Message);
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");

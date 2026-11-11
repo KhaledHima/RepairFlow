@@ -7,18 +7,20 @@ using RepairFlow.API.Services;
 using RepairFlow.Application.Interfaces;
 using RepairFlow.Application.Services.Customers;
 using RepairFlow.Application.Services.Devices;
+using RepairFlow.Application.Services.Estimates;
 using RepairFlow.Application.Services.Repairs;
 using RepairFlow.Domain.Entities;
 using RepairFlow.Infrastructure.Persistence;
 using RepairFlow.Infrastructure.Repositories;
 using RepairFlow.Infrastructure.Services;
 using System.Text;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
@@ -89,6 +91,9 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<IRepairRepository, RepairRepository>();
 builder.Services.AddScoped<IRepairService, RepairService>();
+builder.Services.AddScoped<IPartRepository, PartRepository>();
+builder.Services.AddScoped<RepairAccessPolicy>();
+builder.Services.AddScoped<IEstimateService, EstimateService>();
 
 var app = builder.Build();
 
