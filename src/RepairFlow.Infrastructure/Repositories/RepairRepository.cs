@@ -14,10 +14,10 @@ namespace RepairFlow.Infrastructure.Repositories
         public void Add(Repair repair) => _context.Repairs.Add(repair);
 
         public Task<Repair?> GetByIdAsync(int id, CancellationToken ct)
-            => _context.Repairs.Include(r => r.StatusHistory).FirstOrDefaultAsync(r => r.Id == id, ct);
+                => _context.Repairs.FirstOrDefaultAsync(r => r.Id == id, ct);
 
         public Task<Repair?> GetByIdReadOnlyAsync(int id, CancellationToken ct)
-            => _context.Repairs.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, ct);
+             => _context.Repairs.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, ct);
 
         public Task<Device?> GetDeviceAsync(int deviceId, CancellationToken ct)
             => _context.Devices.AsNoTracking().FirstOrDefaultAsync(d => d.Id == deviceId, ct);
@@ -29,5 +29,20 @@ namespace RepairFlow.Infrastructure.Repositories
                           where ur.UserId == userId && r.Name == role
                           select ur).AnyAsync(ct);
         }
+        public Task<Repair?> GetByIdWithEstimatesAsync(int id, bool track, CancellationToken ct)
+        {
+            IQueryable<Repair> query = _context.Repairs
+                .Include(r => r.Estimates)
+                .ThenInclude(e => e.Items);
+
+            if (!track) query = query.AsNoTracking();
+            return query.FirstOrDefaultAsync(r => r.Id == id, ct);
+        }
+
+        public Task<int?> GetCustomerUserIdAsync(int customerId, CancellationToken ct)
+            => _context.Customers.AsNoTracking()
+                .Where(c => c.Id == customerId)
+                .Select(c => c.UserId)          
+                .FirstOrDefaultAsync(ct);
     }
 }

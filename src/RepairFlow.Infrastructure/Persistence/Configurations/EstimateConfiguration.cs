@@ -20,6 +20,8 @@ namespace RepairFlow.Infrastructure.Persistence.Configurations
                 .WithMany(r => r.Estimates)
                 .HasForeignKey(e => e.RepairId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Property(e => e.DecisionNote).HasMaxLength(500);
         }
     }
 }

@@ -8,4 +8,5 @@ public interface ICustomerRepository
     Task<Customer?> GetByIdAsync(int id, CancellationToken ct);
     Task<List<Customer>> GetAllAsync(CancellationToken ct);
     Task SaveChangesAsync(CancellationToken ct);
+   Task<Customer?> GetTrackedByIdAsync(int id, CancellationToken ct);
 }

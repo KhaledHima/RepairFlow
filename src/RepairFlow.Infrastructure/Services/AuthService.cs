@@ -73,5 +73,16 @@ namespace RepairFlow.Infrastructure.Services
             await _userManager.AddToRoleAsync(user, dto.Role);
             return (true, Array.Empty<string>());
         }
+
+        public async Task<(bool Succeeded, int? UserId, IEnumerable<string> Errors)> RegisterCustomerUserAsync(string fullName, string email, string password)
+        {
+            var user = new User { UserName = email, Email = email, FullName = fullName };
+            var result = await _userManager.CreateAsync(user, password);
+            if (!result.Succeeded)
+                return (false, null, result.Errors.Select(e => e.Description));
+
+            await _userManager.AddToRoleAsync(user, "Customer");
+            return (true, user.Id, Array.Empty<string>());
+        }
     }
 }

@@ -37,4 +37,6 @@ public class CustomerRepository : ICustomerRepository
     {
         await _context.SaveChangesAsync(ct);
     }
+    public Task<Customer?> GetTrackedByIdAsync(int id, CancellationToken ct)
+    => _context.Customers.FirstOrDefaultAsync(c => c.Id == id, ct);
 }

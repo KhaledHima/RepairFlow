@@ -42,5 +42,12 @@ namespace RepairFlow.API.Controllers
             var customers = await _customerService.GetAllAsync(ct);
             return Ok(customers);
         }
+
+        [HttpPost("{id:int}/portal-account")]
+        public async Task<IActionResult> CreatePortalAccount(int id, CreatePortalAccountDto dto, CancellationToken ct)
+        {
+            await _customerService.LinkPortalAccountAsync(id, dto, ct);
+            return NoContent();
+        }
     }
 }

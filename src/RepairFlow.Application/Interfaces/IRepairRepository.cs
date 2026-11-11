@@ -12,5 +12,7 @@ namespace RepairFlow.Application.Interfaces
         Task<Repair?> GetByIdReadOnlyAsync(int id, CancellationToken ct);  // AsNoTracking للقراءة
         Task<Device?> GetDeviceAsync(int deviceId, CancellationToken ct);
         Task<bool> IsUserInRoleAsync(int userId, string role, CancellationToken ct);
+        Task<Repair?> GetByIdWithEstimatesAsync(int id, bool track, CancellationToken ct);
+        Task<int?> GetCustomerUserIdAsync(int customerId, CancellationToken ct);
     }
 }

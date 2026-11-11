@@ -38,6 +38,17 @@ namespace RepairFlow.Infrastructure.Persistence
                     new DeviceType { Name = "Console" });
                 await db.SaveChangesAsync();
             }
+
+            //Parts SEED
+            if (!await db.Parts.AnyAsync())
+            {
+                var category = new PartCategory { Name = "Phone Parts" };
+                db.Parts.AddRange(
+                    new Part { Name = "iPhone 13 Screen", PartCategory = category, UnitCost = 2000m, UnitPrice = 3000m, QuantityInStock = 5 },
+                    new Part { Name = "iPhone 13 Battery", PartCategory = category, UnitCost = 400m, UnitPrice = 700m, QuantityInStock = 10 },
+                    new Part { Name = "Rare Logic Board", PartCategory = category, UnitCost = 5000m, UnitPrice = 8000m, QuantityInStock = 0 });
+                await db.SaveChangesAsync();
+            }
         }
     
     }
