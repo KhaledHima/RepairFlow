@@ -105,15 +105,39 @@ namespace RepairFlow.Domain.Entities
             TransitionTo(RepairStatus.Diagnosing, actorUserId);
         }
 
-        public void SubmitForApproval(int actorUserId, bool hasPendingEstimate)
+        public Estimate? PendingEstimate => Estimates.FirstOrDefault(e => e.Status == EstimateStatus.Pending);
+
+        public void SubmitEstimate(Estimate estimate, int actorUserId)
         {
-            if (!hasPendingEstimate)
-                throw new DomainRuleException("A pending estimate is required before requesting approval.");
-            TransitionTo(RepairStatus.WaitingForApproval, actorUserId);
+            if (Status != RepairStatus.Diagnosing)
+                throw new DomainRuleException("An estimate can only be prepared while the repair is being diagnosed.");
+
+            TransitionTo(RepairStatus.WaitingForApproval, actorUserId, $"Estimate submitted (total {estimate.TotalCost:0.00})");
+            Estimates.Add(estimate);
         }
 
-        public void Approve(int actorUserId) => TransitionTo(RepairStatus.Approved, actorUserId);
-        public void Reject(int actorUserId, string? reason) => TransitionTo(RepairStatus.Rejected, actorUserId, reason);
+        public Estimate Approve(int actorUserId)
+        {
+            var estimate = PendingEstimate ?? throw new DomainRuleException("There is no pending estimate to approve.");
+            TransitionTo(RepairStatus.Approved, actorUserId, "Estimate approved");
+            estimate.Approve(actorUserId);
+            return estimate;
+        }
+
+        public Estimate Reject(int actorUserId, string reason)
+        {
+            var estimate = PendingEstimate ?? throw new DomainRuleException("There is no pending estimate to reject.");
+            TransitionTo(RepairStatus.Rejected, actorUserId, $"Estimate rejected: {reason}");
+            estimate.Reject(actorUserId, reason);
+            return estimate;
+        }
+
+        public void RequestNewEstimate(int actorUserId)
+        {
+            if (Status != RepairStatus.Rejected)
+                throw new DomainRuleException("A new estimate can only be requested after the previous one was rejected.");
+            TransitionTo(RepairStatus.Diagnosing, actorUserId, "New estimate requested");
+        }
 
         public void StartRepair(int actorUserId) => TransitionTo(RepairStatus.InRepair, actorUserId);   // الوحيد المسموح له يدخل InRepair هو من Approved
         public void SendToTesting(int actorUserId) => TransitionTo(RepairStatus.Testing, actorUserId);

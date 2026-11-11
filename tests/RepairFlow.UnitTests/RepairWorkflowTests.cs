@@ -13,6 +13,8 @@ public class RepairWorkflowTests
         r.SetTrackingNumber("RF-2026-000001");
         return r;
     }
+    private static void SubmitEstimate(Repair repair, int technicianId = 5)
+    => repair.SubmitEstimate( Estimate.Create(laborCost: 200m, items: [], requiresPartsWait: false, waitDays: null), technicianId);
 
     [Fact]
     public void StartRepair_BeforeApproval_IsRejected()   // BR-04
@@ -38,7 +40,7 @@ public class RepairWorkflowTests
         var repair = NewRepair();
         repair.AssignTechnician(5, 1);
         repair.StartDiagnosis(5);
-        repair.SubmitForApproval(5, hasPendingEstimate: true);
+        SubmitEstimate(repair);
         repair.Approve(9);
         repair.StartRepair(5);
         repair.SendToTesting(5);
@@ -56,7 +58,7 @@ public class RepairWorkflowTests
         var repair = NewRepair();
         repair.AssignTechnician(5, 1);
         repair.StartDiagnosis(5);
-        repair.SubmitForApproval(5, true);
+        SubmitEstimate(repair);
         repair.Approve(9);
         repair.StartRepair(5);
         repair.SendToTesting(5);
@@ -72,7 +74,7 @@ public class RepairWorkflowTests
         var repair = NewRepair();
         repair.AssignTechnician(5, 1);
         repair.StartDiagnosis(5);
-        repair.SubmitForApproval(5, true);
+        SubmitEstimate(repair);
         repair.Approve(9);
         repair.StartRepair(5);
         repair.SendToTesting(5);
@@ -87,7 +89,7 @@ public class RepairWorkflowTests
         var repair = NewRepair();
         repair.AssignTechnician(5, 1);
         repair.StartDiagnosis(5);
-        repair.SubmitForApproval(5, true);
+        SubmitEstimate(repair);
         repair.Approve(9);
         repair.StartRepair(5);
 
@@ -103,5 +105,52 @@ public class RepairWorkflowTests
         var repair = NewRepair();
         repair.Cancel(1, "No longer needed", fixedFee: 150m);
         Assert.Equal(0m, repair.CancellationFee);
+    }
+
+    [Fact]
+    public void ApprovingTwice_IsRejected()   
+    {
+        var repair = NewRepair();
+        repair.AssignTechnician(5, 1);
+        repair.StartDiagnosis(5);
+        SubmitEstimate(repair);
+        repair.Approve(9);
+
+        Assert.Throws<DomainRuleException>(() => repair.Approve(9));
+    }
+
+    [Fact]
+    public void SubmitEstimate_BeforeDiagnosis_IsRejected()
+    {
+        var repair = NewRepair();
+        Assert.Throws<DomainRuleException>(() => SubmitEstimate(repair));
+    }
+
+    [Fact]
+    public void RejectedEstimate_IsKeptAsHistory_WhenNewEstimateIsCreated()   
+    {
+        var repair = NewRepair();
+        repair.AssignTechnician(5, 1);
+        repair.StartDiagnosis(5);
+        SubmitEstimate(repair);
+        repair.Reject(9, "Too expensive");
+        repair.RequestNewEstimate(1);
+        SubmitEstimate(repair);
+
+        Assert.Equal(2, repair.Estimates.Count);
+        Assert.Single(repair.Estimates, e => e.Status == EstimateStatus.Rejected);
+        Assert.Equal(RepairStatus.WaitingForApproval, repair.Status);
+    }
+
+    [Fact]
+    public void Estimate_RequiringPartsWait_NeedsWaitDays()
+    {
+        Assert.Throws<DomainRuleException>(() => Estimate.Create(100m, [], requiresPartsWait: true, waitDays: null));
+    }
+
+    [Fact]
+    public void Estimate_Total_IsLaborPlusItems()  
+    {
+        var items = new[] { new EstimateItem { Description = "Screen", Quantity = 2, UnitPrice = 50m } }; Assert.Equal(130m, Estimate.Create(30m, items, false, null).TotalCost);
     }
 }
