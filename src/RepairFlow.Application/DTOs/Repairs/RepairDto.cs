@@ -12,5 +12,7 @@ namespace RepairFlow.Application.DTOs.Repairs
         public RepairStatus Status { get; set; }
         public string ReportedIssue { get; set; } = string.Empty;
         public DateTime IntakeAt { get; set; }
+        public bool IsCancelled { get; set; }
+        public decimal? CancellationFee { get; set; }
     }
 }

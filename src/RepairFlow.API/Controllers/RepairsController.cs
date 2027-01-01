@@ -77,5 +77,52 @@ namespace RepairFlow.API.Controllers
         [Authorize(Roles = "Admin,Manager,Receptionist,Customer")]
         public async Task<ActionResult<RepairDto>> RequestNewEstimate(int id, CancellationToken ct)
             => Ok(await _service.RequestNewEstimateAsync(id, ct));
+
+        [HttpPost("{id:int}/start-repair")]
+        [Authorize(Roles = "Admin,Manager,Technician")]
+        public async Task<ActionResult<RepairDto>> StartRepair(int id, CancellationToken ct)
+    => Ok(await _service.StartRepairAsync(id, ct));
+
+        [HttpPost("{id:int}/send-to-testing")]
+        [Authorize(Roles = "Admin,Manager,Technician")]
+        public async Task<ActionResult<RepairDto>> SendToTesting(int id, CancellationToken ct)
+            => Ok(await _service.SendToTestingAsync(id, ct));
+
+        [HttpPost("{id:int}/complete-testing")]
+        [Authorize(Roles = "Admin,Manager,Technician")]
+        public async Task<ActionResult<RepairDto>> CompleteTesting(int id, CompleteTestingDto dto, CancellationToken ct)
+            => Ok(await _service.CompleteTestingAsync(id, dto, ct));
+
+        [HttpPost("{id:int}/delays")]
+        [Authorize(Roles = "Admin,Manager,Technician")]
+        public async Task<ActionResult<RepairDto>> LogDelay(int id, LogDelayDto dto, CancellationToken ct)
+            => Ok(await _service.LogDelayAsync(id, dto, ct));
+
+        [HttpPost("{id:int}/diagnoses")]
+        [Authorize(Roles = "Admin,Manager,Technician")]
+        public async Task<ActionResult<DiagnosisDto>> AddDiagnosis(int id, CreateDiagnosisDto dto, CancellationToken ct)
+        {
+            var created = await _service.AddDiagnosisAsync(id, dto, ct);
+            return CreatedAtAction(nameof(GetDiagnoses), new { id }, created);
+        }
+
+        [HttpGet("{id:int}/diagnoses")]
+        [Authorize(Roles = "Admin,Manager,Receptionist,Technician")]
+        public async Task<ActionResult<List<DiagnosisDto>>> GetDiagnoses(int id, CancellationToken ct)
+            => Ok(await _service.GetDiagnosesAsync(id, ct));
+
+        [HttpPost("{id:int}/hand-over")]
+        [Authorize(Roles = "Admin,Manager,Receptionist")]
+        public async Task<ActionResult<RepairDto>> HandOver(int id, CancellationToken ct)
+            => Ok(await _service.HandOverAsync(id, ct));
+
+        [HttpPost("{id:int}/cancel")]
+        [Authorize(Roles = "Admin,Manager,Receptionist,Customer")]
+        public async Task<ActionResult<RepairDto>> Cancel(int id, CancelRepairDto dto, CancellationToken ct)
+            => Ok(await _service.CancelAsync(id, dto, ct));
+
+        [HttpGet("{id:int}/history")]
+        public async Task<ActionResult<List<RepairHistoryEntryDto>>> GetHistory(int id, CancellationToken ct)
+            => Ok(await _service.GetHistoryAsync(id, ct));
     }
 }

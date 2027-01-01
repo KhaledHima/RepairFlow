@@ -15,6 +15,8 @@ using RepairFlow.Infrastructure.Repositories;
 using RepairFlow.Infrastructure.Services;
 using System.Text;
 using System.Text.Json.Serialization;
+using RepairFlow.Application.Settings;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -94,6 +96,8 @@ builder.Services.AddScoped<IRepairService, RepairService>();
 builder.Services.AddScoped<IPartRepository, PartRepository>();
 builder.Services.AddScoped<RepairAccessPolicy>();
 builder.Services.AddScoped<IEstimateService, EstimateService>();
+builder.Services.Configure<RepairPolicyOptions>(
+    builder.Configuration.GetSection(RepairPolicyOptions.SectionName));
 
 var app = builder.Build();
 

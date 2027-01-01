@@ -92,7 +92,7 @@ namespace RepairFlow.Application.Services.Estimates
         {
             var repair = await _repairs.GetByIdWithEstimatesAsync(repairId, track: true, ct);
 
-            if (repair is null || !await _access.CanDecideEstimateAsync(repair, ct))
+            if (repair is null || !await _access.CanActForCustomerAsync(repair, ct))
                 throw new NotFoundException($"Repair {repairId} was not found.");
             return repair;
         }

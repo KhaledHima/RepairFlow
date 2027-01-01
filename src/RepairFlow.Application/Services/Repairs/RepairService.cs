@@ -82,7 +82,7 @@ namespace RepairFlow.Application.Services.Repairs
         public async Task<RepairDto> RequestNewEstimateAsync(int repairId, CancellationToken ct)
         {
             var repair = await _repairs.GetByIdAsync(repairId, ct);
-            if (repair is null || !await _access.CanDecideEstimateAsync(repair, ct))
+            if (repair is null || !await _access.CanActForCustomerAsync(repair, ct))
                 throw new NotFoundException($"Repair {repairId} was not found.");
 
             repair.RequestNewEstimate(_user.UserId);
@@ -99,7 +99,9 @@ namespace RepairFlow.Application.Services.Repairs
             AssignedTechnicianId = r.AssignedTechnicianId,
             Status = r.Status,
             ReportedIssue = r.ReportedIssue,
-            IntakeAt = r.IntakeAt
+            IntakeAt = r.IntakeAt,
+            IsCancelled = r.IsCancelled,
+            CancellationFee = r.CancellationFee
         };
     }
 }

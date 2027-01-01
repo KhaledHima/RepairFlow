@@ -14,5 +14,8 @@ namespace RepairFlow.Application.Interfaces
         Task<bool> IsUserInRoleAsync(int userId, string role, CancellationToken ct);
         Task<Repair?> GetByIdWithEstimatesAsync(int id, bool track, CancellationToken ct);
         Task<int?> GetCustomerUserIdAsync(int customerId, CancellationToken ct);
+
+        Task<List<RepairStatusHistory>> GetHistoryAsync(int repairId, CancellationToken ct);
+        Task<List<Diagnosis>> GetDiagnosesAsync(int repairId, CancellationToken ct);
     }
 }

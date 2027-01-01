@@ -18,6 +18,8 @@ namespace RepairFlow.Application.Services.Repairs
         }
 
         private bool IsManagement => _user.IsInRole("Admin") || _user.IsInRole("Manager");
+
+        public bool CanViewInternalNotes(Repair repair) => IsFrontDesk || CanWorkAsTechnician(repair);
         private bool IsFrontDesk => IsManagement || _user.IsInRole("Receptionist");
 
         public async Task<bool> CanViewAsync(Repair repair, CancellationToken ct)
@@ -30,12 +32,13 @@ namespace RepairFlow.Application.Services.Repairs
 
         public bool CanWorkAsTechnician(Repair repair) => IsManagement || (_user.IsInRole("Technician") && repair.AssignedTechnicianId == _user.UserId);
 
-        public async Task<bool> CanDecideEstimateAsync(Repair repair, CancellationToken ct) => IsFrontDesk || (_user.IsInRole("Customer") && await OwnsAsync(repair, ct));
+        public async Task<bool> CanActForCustomerAsync(Repair repair, CancellationToken ct) => IsFrontDesk || (_user.IsInRole("Customer") && await OwnsAsync(repair, ct));
 
         private async Task<bool> OwnsAsync(Repair repair, CancellationToken ct)
         {
             var ownerUserId = await _repairs.GetCustomerUserIdAsync(repair.CustomerId, ct);
             return ownerUserId is not null && ownerUserId == _user.UserId;
         }
+
     }
 }
