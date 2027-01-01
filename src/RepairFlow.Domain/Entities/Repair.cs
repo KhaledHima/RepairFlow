@@ -100,6 +100,8 @@ namespace RepairFlow.Domain.Entities
 
         public void StartDiagnosis(int actorUserId)
         {
+            if (Status != RepairStatus.Received)
+                throw new DomainRuleException("Diagnosis can only be started on a newly received repair.");
             if (AssignedTechnicianId is null)
                 throw new DomainRuleException("A technician must be assigned before diagnosis starts.");
             TransitionTo(RepairStatus.Diagnosing, actorUserId);
@@ -139,12 +141,21 @@ namespace RepairFlow.Domain.Entities
             TransitionTo(RepairStatus.Diagnosing, actorUserId, "New estimate requested");
         }
 
-        public void StartRepair(int actorUserId) => TransitionTo(RepairStatus.InRepair, actorUserId);   // الوحيد المسموح له يدخل InRepair هو من Approved
+        public void StartRepair(int actorUserId)
+        {
+            if (Status != RepairStatus.Approved)
+                throw new DomainRuleException("Repair work can only start after the estimate was approved.");
+            TransitionTo(RepairStatus.InRepair, actorUserId);
+        }
         public void SendToTesting(int actorUserId) => TransitionTo(RepairStatus.Testing, actorUserId);
 
         public void CompleteTesting(int actorUserId, bool passed, string? notes)
         {
-            TransitionTo(passed ? RepairStatus.ReadyForPickup : RepairStatus.InRepair, actorUserId, notes ?? (passed ? "Testing passed" : "Testing failed"));
+            if (Status != RepairStatus.Testing)
+                throw new DomainRuleException("Testing can only be completed while the repair is in the Testing stage.");
+
+            TransitionTo(passed ? RepairStatus.ReadyForPickup : RepairStatus.InRepair,
+                         actorUserId, notes ?? (passed ? "Testing passed" : "Testing failed"));
         }
 
         public void HandOver(int actorUserId)
@@ -170,7 +181,7 @@ namespace RepairFlow.Domain.Entities
 
         public void Cancel(int actorUserId, string reason, decimal fixedFee)
         {
-            var fee = Status is RepairStatus.Received or RepairStatus.Diagnosing or RepairStatus.Rejected or RepairStatus.WaitingForApproval ? 0m : fixedFee;
+            var fee = CancellationIsChargeable ? fixedFee : 0m;
 
             TransitionTo(RepairStatus.Cancelled, actorUserId, reason);
             IsCancelled = true;
@@ -194,6 +205,28 @@ namespace RepairFlow.Domain.Entities
             if (string.IsNullOrWhiteSpace(trackingNumber))
                 throw new DomainRuleException("Tracking number is required.");
             TrackingNumber = trackingNumber;
+        }
+
+        public bool CancellationIsChargeable
+    => Status is RepairStatus.Approved or RepairStatus.InRepair or RepairStatus.Testing;
+
+        public Diagnosis AddDiagnosis(int authorUserId, string findings, string? recommendedAction)
+        {
+            if (Status is not (RepairStatus.Diagnosing or RepairStatus.InRepair or RepairStatus.Testing))
+                throw new DomainRuleException(
+                    "Diagnosis notes can only be added while the repair is being diagnosed, repaired or tested.");
+            if (string.IsNullOrWhiteSpace(findings))
+                throw new DomainRuleException("Findings are required.");
+
+            var diagnosis = new Diagnosis
+            {
+                TechnicianId = authorUserId, 
+                Findings = findings.Trim(),
+                Recommendations = recommendedAction?.Trim()
+            };
+            Diagnoses.Add(diagnosis);
+            UpdatedAt = DateTime.UtcNow;
+            return diagnosis;
         }
     }
 

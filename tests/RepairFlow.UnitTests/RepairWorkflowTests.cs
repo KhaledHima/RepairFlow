@@ -17,7 +17,7 @@ public class RepairWorkflowTests
     => repair.SubmitEstimate( Estimate.Create(laborCost: 200m, items: [], requiresPartsWait: false, waitDays: null), technicianId);
 
     [Fact]
-    public void StartRepair_BeforeApproval_IsRejected()   // BR-04
+    public void StartRepair_BeforeApproval_IsRejected()   
     {
         var repair = NewRepair();
         repair.AssignTechnician(5, actorUserId: 1);
@@ -53,7 +53,7 @@ public class RepairWorkflowTests
     }
 
     [Fact]
-    public void CompletedRepair_CannotGoBackToInRepair()    // AC-04
+    public void CompletedRepair_CannotGoBackToInRepair()  
     {
         var repair = NewRepair();
         repair.AssignTechnician(5, 1);
@@ -152,5 +152,104 @@ public class RepairWorkflowTests
     public void Estimate_Total_IsLaborPlusItems()  
     {
         var items = new[] { new EstimateItem { Description = "Screen", Quantity = 2, UnitPrice = 50m } }; Assert.Equal(130m, Estimate.Create(30m, items, false, null).TotalCost);
+    }
+
+    [Fact]
+    public void CompleteTesting_BeforeTestingStage_IsRejected()
+    {
+        var repair = ApprovedRepair();
+        Assert.Throws<DomainRuleException>(() => repair.CompleteTesting(5, passed: false, notes: "x"));
+        Assert.Equal(RepairStatus.Approved, repair.Status);
+    }
+
+    [Fact]
+    public void StartRepair_FromTesting_IsRejected()   
+    {
+        var repair = RepairInProgress();
+        repair.SendToTesting(5);
+        Assert.Throws<DomainRuleException>(() => repair.StartRepair(5));
+        Assert.Equal(RepairStatus.Testing, repair.Status);
+    }
+
+    [Fact]
+    public void StartDiagnosis_AfterRejection_IsRejected()   
+    {
+        var repair = RepairInDiagnosis();
+        SubmitEstimate(repair);
+        repair.Reject(9, "Too expensive");
+        Assert.Throws<DomainRuleException>(() => repair.StartDiagnosis(5));
+    }
+
+    [Fact]
+    public void HandOver_BeforeReadyForPickup_IsRejected()   
+    {
+        var repair = RepairInProgress();
+        Assert.Throws<DomainRuleException>(() => repair.HandOver(1));
+        Assert.Null(repair.CompletedAt);
+    }
+
+    [Fact]
+    public void LogDelay_KeepsStatus_AndAddsHistoryEntry()   
+    {
+        var repair = RepairInProgress();
+        var before = repair.StatusHistory.Count;
+
+        repair.LogDelay(5, "Screen shipment delayed 3 days");
+
+        Assert.Equal(RepairStatus.InRepair, repair.Status);
+        Assert.Equal(before + 1, repair.StatusHistory.Count);
+    }
+
+    [Fact]
+    public void LogDelay_OutsideInRepair_IsRejected()
+    {
+        Assert.Throws<DomainRuleException>(() => NewRepair().LogDelay(5, "x"));
+    }
+
+    [Fact]
+    public void CompletedRepair_CannotBeCancelled()   
+    {
+        var repair = CompletedRepair();
+        Assert.Throws<DomainRuleException>(() => repair.Cancel(1, "changed my mind", 150m));
+        Assert.Equal(RepairStatus.Completed, repair.Status);
+    }
+
+    [Fact]
+    public void AddDiagnosis_OnClosedRepair_IsRejected()
+    {
+        var repair = CompletedRepair();
+        Assert.Throws<DomainRuleException>(() => repair.AddDiagnosis(5, "late note", null));
+    }
+
+    private static Repair RepairInDiagnosis()
+    {
+        var r = NewRepair();
+        r.AssignTechnician(5, 1);
+        r.StartDiagnosis(5);
+        return r;
+    }
+
+    private static Repair ApprovedRepair()
+    {
+        var r = RepairInDiagnosis();
+        SubmitEstimate(r);
+        r.Approve(9);
+        return r;
+    }
+
+    private static Repair RepairInProgress()
+    {
+        var r = ApprovedRepair();
+        r.StartRepair(5);
+        return r;
+    }
+
+    private static Repair CompletedRepair()
+    {
+        var r = RepairInProgress();
+        r.SendToTesting(5);
+        r.CompleteTesting(5, passed: true, notes: null);
+        r.HandOver(1);
+        return r;
     }
 }
